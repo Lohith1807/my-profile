@@ -181,7 +181,8 @@ h1, h2, h3, h4, .nav-logo {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--bg-primary);
   z-index: 9999;
   display: flex;

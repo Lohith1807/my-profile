@@ -107,6 +107,21 @@ function App() {
     setActivePage('portfolio');
   };
 
+  // Lock page scroll while landing overlay is active
+  useEffect(() => {
+    if (!isMainContentVisible) {
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+    };
+  }, [isMainContentVisible]);
+
   // Force scroll to top on mount and dynamic alignment of landing avatar
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
