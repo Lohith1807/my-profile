@@ -144,13 +144,27 @@ function App() {
 
     updatePosition();
     const timer = setTimeout(updatePosition, 100);
+    const timer2 = setTimeout(updatePosition, 350);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updatePosition);
+    }
+
+    const overlayEl = document.getElementById('landing-overlay');
+    let resizeObserver;
+    if (overlayEl && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updatePosition);
+      resizeObserver.observe(overlayEl);
+    }
 
     window.addEventListener('resize', updatePosition);
     return () => {
       clearTimeout(timer);
+      clearTimeout(timer2);
+      if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('resize', updatePosition);
     };
-  }, [isExploreClicked]);
+  }, [isExploreClicked, portfolioData]);
 
   const handleExplore = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
