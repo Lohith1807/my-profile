@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 const AdminModal = ({ isOpen, onClose, onLoginSuccess }) => {
   const [email, setEmail] = useState('');
@@ -13,6 +14,18 @@ const AdminModal = ({ isOpen, onClose, onLoginSuccess }) => {
   const [isVerifiedAnim, setIsVerifiedAnim] = useState(false);
   const [authError, setAuthError] = useState('');
   const otpInputRefs = useRef([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!otpSent || secondsLeft <= 0) return;
@@ -119,7 +132,7 @@ const AdminModal = ({ isOpen, onClose, onLoginSuccess }) => {
     }
   };
 
-  return (
+  return createPortal(
     <div className="admin-modal-overlay" onClick={onClose}>
       <div className="ck-login-card" onClick={(e) => e.stopPropagation()}>
         <button className="close-modal-btn" onClick={onClose} aria-label="Close modal">
@@ -282,7 +295,8 @@ const AdminModal = ({ isOpen, onClose, onLoginSuccess }) => {
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

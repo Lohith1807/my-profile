@@ -77,7 +77,7 @@ const Home = ({ landingZoneRef, personalDetails, isProfileSettled }) => {
           </p>
           
           <div className="hero-actions">
-            <a href={personalDetails?.linkedinUrl || 'https://www.linkedin.com/in/k-lohith-029353341/'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-primary">
+            <a href={personalDetails?.linkedinUrl || 'https://www.linkedin.com/in/k-lohith-029353341/'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-linkedin">
               <i className="fa-brands fa-linkedin"></i> LinkedIn
             </a>
             <a href={personalDetails?.githubUrl || 'https://github.com/Lohith1807'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-secondary">
@@ -178,7 +178,7 @@ const Home = ({ landingZoneRef, personalDetails, isProfileSettled }) => {
             <a href={personalDetails?.resumeUrl || '/data/Resume.pdf'} download="K_Lohith_Resume.pdf" className="hero-btn btn-primary">
               <i className="fa-solid fa-file-arrow-down"></i> Download Resume
             </a>
-            <a href={personalDetails?.linkedinUrl || 'https://www.linkedin.com/in/k-lohith-029353341/'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-secondary">
+            <a href={personalDetails?.linkedinUrl || 'https://www.linkedin.com/in/k-lohith-029353341/'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-linkedin">
               <i className="fa-brands fa-linkedin"></i> LinkedIn
             </a>
           </div>
