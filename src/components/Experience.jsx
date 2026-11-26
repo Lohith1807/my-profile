@@ -1,16 +1,6 @@
 import React from 'react';
 
-const Experience = () => {
-  const milestones = [
-    {
-      date: '06-05-2026 — 06-08-2026',
-      title: 'Full Stack Developer Intern',
-      institution: 'DB4 Cloud Technologies',
-      desc: 'Completed a comprehensive 3-month internship focusing on full stack web development. Contributed to building and scaling web applications, managing database integrations, and refining modern UI/UX workflows.',
-      align: 'left'
-    }
-  ];
-
+const Experience = ({ experience = [] }) => {
   return (
     <section id="experience" className="section reveal">
       <div className="section-header">
@@ -20,8 +10,8 @@ const Experience = () => {
       </div>
       
       <div className="projects-grid">
-        {milestones.map((item, index) => (
-          <div key={index} className="project-card flat-card">
+        {experience.map((item, index) => (
+          <div key={item._id || index} className="project-card flat-card">
             <div className="project-icon-box">
               <i className="fa-solid fa-briefcase"></i>
             </div>

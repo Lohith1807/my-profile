@@ -3,13 +3,15 @@ import { FaHtml5, FaCss3Alt, FaJs, FaReact, FaNodeJs, FaPython, FaGitAlt, FaJava
 import { SiC, SiMongodb, SiMysql } from 'react-icons/si';
 import { VscVscode } from 'react-icons/vsc';
 
-const Home = ({ landingZoneRef }) => {
+const Home = ({ landingZoneRef, personalDetails, isProfileSettled }) => {
   const [typingText, setTypingText] = useState('');
   
-  const words = [
-    "Computer Science & Engineering Student",
-    "Full Stack Developer"
-  ];
+  const words = personalDetails?.subtitleRoles?.length
+    ? personalDetails.subtitleRoles
+    : [
+        "Computer Science & Engineering Student",
+        "Full Stack Developer"
+      ];
 
   useEffect(() => {
     let wordIdx = 0;
@@ -18,7 +20,7 @@ const Home = ({ landingZoneRef }) => {
     let timeoutId;
     
     const typeEffect = () => {
-      const currentWord = words[wordIdx];
+      const currentWord = words[wordIdx % words.length] || '';
       
       if (isDeleting) {
         charIdx--;
@@ -67,18 +69,18 @@ const Home = ({ landingZoneRef }) => {
     <section id="home" className="section hero-section">
       <div className="hero-grid">
         <div className="hero-content">
-          <div className="welcome-tag">Welcome to my space</div>
-          <h1 className="hero-title">K Lohith</h1>
+          <div className="welcome-tag">{personalDetails?.welcomeTag || 'Welcome to my space'}</div>
+          <h1 className="hero-title">{personalDetails?.name || 'K Lohith'}</h1>
           <h2 className="hero-subtitle">I'm a <span>{typingText}</span></h2>
           <p className="hero-desc">
-            A passionate Full Stack Developer and Computer Science & Engineering student at The Apollo University. Currently in my 5th semester, I specialize in building dynamic web applications, solving complex problems, and creating clean, scalable digital solutions.
+            {personalDetails?.heroDesc}
           </p>
           
           <div className="hero-actions">
-            <a href="https://www.linkedin.com/in/k-lohith-029353341/" target="_blank" rel="noopener noreferrer" className="hero-btn btn-primary">
+            <a href={personalDetails?.linkedinUrl || 'https://www.linkedin.com/in/k-lohith-029353341/'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-primary">
               <i className="fa-brands fa-linkedin"></i> LinkedIn
             </a>
-            <a href="https://github.com/Lohith1807" target="_blank" rel="noopener noreferrer" className="hero-btn btn-secondary">
+            <a href={personalDetails?.githubUrl || 'https://github.com/Lohith1807'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-secondary">
               <i className="fa-brands fa-github"></i> GitHub
             </a>
           </div>
@@ -91,9 +93,9 @@ const Home = ({ landingZoneRef }) => {
                 <h3>Education</h3>
               </div>
               <div className="info-card-body">
-                <p className="school-name">The Apollo University</p>
-                <p className="degree">B.Tech in Computer Science & Engineering</p>
-                <p className="semester">Currently Pursuing — 3rd Year / 5th Semester</p>
+                <p className="school-name">{personalDetails?.education?.school || 'The Apollo University'}</p>
+                <p className="degree">{personalDetails?.education?.degree || 'B.Tech in Computer Science & Engineering'}</p>
+                <p className="semester">{personalDetails?.education?.semester || 'Currently Pursuing — 3rd Year / 5th Semester'}</p>
               </div>
             </div>
             
@@ -105,9 +107,9 @@ const Home = ({ landingZoneRef }) => {
               </div>
               <div className="info-card-body">
                 <ul className="strengths-list">
-                  <li><i className="fa-solid fa-circle-check"></i> Fast learner and dedicated problem solver</li>
-                  <li><i className="fa-solid fa-circle-check"></i> Strong foundation in key programming languages</li>
-                  <li><i className="fa-solid fa-circle-check"></i> Enthusiastic about building small, scalable projects</li>
+                  {(personalDetails?.strengths || []).map((str, idx) => (
+                    <li key={idx}><i className="fa-solid fa-circle-check"></i> {str}</li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -117,7 +119,13 @@ const Home = ({ landingZoneRef }) => {
         <div className="hero-visual">
           <div className="orbit-container modern-orbit">
             {/* Profile Landing Zone Ref passed from parent */}
-            <div id="profile-landing-zone" ref={landingZoneRef} className="glow-effect"></div>
+            <div id="profile-landing-zone" ref={landingZoneRef} className="glow-effect">
+              {isProfileSettled && (
+                <div id="profile-pic-container" className="static-mode">
+                  <img src="/profile.svg" alt="K Lohith - Profile Picture" />
+                </div>
+              )}
+            </div>
             
             {/* Inner Rotating Ring */}
             <div className="orbit-ring inner-ring">
@@ -162,38 +170,24 @@ const Home = ({ landingZoneRef }) => {
 
         <div className="about-grid">
           <div className="about-text">
-          <h3 className="about-greeting">Hello! I'm <span style={{ color: 'var(--rh-red)' }}>K Lohith</span> 👋</h3>
-          <p>
-            A passionate <strong>Full Stack Developer</strong> and Computer Science &amp; Engineering student at <strong>The Apollo University</strong>. I specialize in building dynamic, scalable web applications from the ground up — handling everything from UI design to database architecture.
-          </p>
-          <p>
-            Currently in my <strong>5th Semester</strong>, I am sharpening my skills in modern web technologies like <strong>React, Node.js, MongoDB</strong>, and cloud deployment. I have hands-on experience from a 3-month internship at <strong>DB4 Cloud Technologies</strong> where I contributed to full stack development projects.
-          </p>
-          <p>
-            Beyond coding, I love solving DSA problems, building automation tools, and exploring new technologies. I am always open to collaborations, internships, and exciting developer opportunities!
-          </p>
+          <h3 className="about-greeting">Hello! I'm <span style={{ color: 'var(--rh-red)' }}>{personalDetails?.name || 'K Lohith'}</span> 👋</h3>
+          {(personalDetails?.aboutParagraphs || []).map((para, idx) => (
+            <p key={idx}>{para}</p>
+          ))}
           <div className="about-actions">
-            <a href="/data/Resume.pdf" download="K_Lohith_Resume.pdf" className="hero-btn btn-primary">
+            <a href={personalDetails?.resumeUrl || '/data/Resume.pdf'} download="K_Lohith_Resume.pdf" className="hero-btn btn-primary">
               <i className="fa-solid fa-file-arrow-down"></i> Download Resume
             </a>
-            <a href="https://www.linkedin.com/in/k-lohith-029353341/" target="_blank" rel="noopener noreferrer" className="hero-btn btn-secondary">
+            <a href={personalDetails?.linkedinUrl || 'https://www.linkedin.com/in/k-lohith-029353341/'} target="_blank" rel="noopener noreferrer" className="hero-btn btn-secondary">
               <i className="fa-brands fa-linkedin"></i> LinkedIn
             </a>
           </div>
         </div>
 
         <div className="about-info-grid">
-          {[
-            { label: 'Name', value: 'K Lohith', icon: 'fa-solid fa-user' },
-            { label: 'Email', value: 'lohithreddy1819@gmail.com', icon: 'fa-solid fa-envelope' },
-            { label: 'University', value: 'The Apollo University', icon: 'fa-solid fa-building-columns' },
-            { label: 'Degree', value: 'B.Tech — CSE', icon: 'fa-solid fa-graduation-cap' },
-            { label: 'Year / Sem', value: '3rd Year / 5th Semester', icon: 'fa-solid fa-calendar-days' },
-            { label: 'Status', value: 'Currently Pursuing', icon: 'fa-solid fa-circle-dot' },
-            { label: 'Location', value: 'Andhra Pradesh, India', icon: 'fa-solid fa-location-dot' },
-          ].map((item, idx) => (
+          {(personalDetails?.infoCards || []).map((item, idx) => (
             <div key={idx} className="about-info-card flat-card">
-              <i className={item.icon} style={{ color: 'var(--rh-red)', marginRight: '0.6rem' }}></i>
+              <i className={item.icon || 'fa-solid fa-circle-info'} style={{ color: 'var(--rh-red)', marginRight: '0.6rem' }}></i>
               <div>
                 <span className="about-info-label">{item.label}</span>
                 <span className="about-info-value">{item.value}</span>

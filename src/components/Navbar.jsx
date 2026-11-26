@@ -1,11 +1,22 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
-const Navbar = ({ isVisible }) => {
+const Navbar = ({ isVisible, onLogoTap, isAdminLoggedIn, activePage, onSelectPage }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
 
   useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
     const handleScroll = () => {
+      if (activePage !== 'portfolio') return;
       const sections = ['home', 'about', 'projects', 'certifications', 'experience', 'contact'];
       let currentSection = 'home';
       
@@ -13,10 +24,8 @@ const Navbar = ({ isVisible }) => {
         const el = document.getElementById(sectionId);
         if (el) {
           const rect = el.getBoundingClientRect();
-          // If the top of the section is near the viewport top or covering it
           if (rect.top <= 160 && rect.bottom >= 160) {
             currentSection = sectionId;
-            break;
           }
         }
       }
@@ -25,21 +34,48 @@ const Navbar = ({ isVisible }) => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [activePage]);
 
   const handleLinkClick = (e, id) => {
     e.preventDefault();
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    setActiveSection(id);
+    if (onSelectPage) onSelectPage('portfolio');
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 50);
     setIsOpen(false);
   };
+
+  const handleEditProfileClick = (e) => {
+    e.preventDefault();
+    if (onSelectPage) onSelectPage('edit-profile');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsOpen(false);
+  };
+
+  const navLinks = [
+    { id: 'home', label: 'Home', icon: 'fa-solid fa-house' },
+    { id: 'about', label: 'About', icon: 'fa-solid fa-user' },
+    { id: 'projects', label: 'Projects', icon: 'fa-solid fa-folder-open' },
+    { id: 'certifications', label: 'Certifications', icon: 'fa-solid fa-award' },
+    { id: 'experience', label: 'Experience', icon: 'fa-solid fa-briefcase' },
+    { id: 'contact', label: 'Contact Me', icon: 'fa-solid fa-envelope' }
+  ];
 
   return (
     <nav className={`navbar ${isVisible ? 'visible' : ''}`}>
       <div className="nav-container">
-        <a href="#" className="nav-logo" onClick={(e) => handleLinkClick(e, 'home')}>
+        <a
+          href="#"
+          className="nav-logo"
+          onClick={(e) => {
+            handleLinkClick(e, 'home');
+            if (onLogoTap) onLogoTap();
+          }}
+        >
           <span className="logo-bracket">&lt;</span>K.<span className="logo-name">LOHITH</span><span className="logo-bracket">/&gt;</span>
         </a>
         <button 
@@ -51,63 +87,69 @@ const Navbar = ({ isVisible }) => {
           <span className="bar"></span>
           <span className="bar"></span>
         </button>
-        <ul className={`nav-menu ${isOpen ? 'active' : ''}`}>
-          <li className="nav-item">
-            <a 
-              href="#home" 
-              className={`nav-link ${activeSection === 'home' ? 'active' : ''}`}
-              onClick={(e) => handleLinkClick(e, 'home')}
-            >
-              Home
-            </a>
-          </li>
-          <li className="nav-item">
-            <a 
-              href="#about" 
-              className={`nav-link ${activeSection === 'about' ? 'active' : ''}`}
-              onClick={(e) => handleLinkClick(e, 'about')}
-            >
-              About
-            </a>
-          </li>
-          <li className="nav-item">
-            <a 
-              href="#projects" 
-              className={`nav-link ${activeSection === 'projects' ? 'active' : ''}`}
-              onClick={(e) => handleLinkClick(e, 'projects')}
-            >
-              Projects
-            </a>
-          </li>
-          <li className="nav-item">
-            <a 
-              href="#certifications" 
-              className={`nav-link ${activeSection === 'certifications' ? 'active' : ''}`}
-              onClick={(e) => handleLinkClick(e, 'certifications')}
-            >
-              Certifications
-            </a>
-          </li>
-          <li className="nav-item">
-            <a 
-              href="#experience" 
-              className={`nav-link ${activeSection === 'experience' ? 'active' : ''}`}
-              onClick={(e) => handleLinkClick(e, 'experience')}
-            >
-              Experience
-            </a>
-          </li>
-          <li className="nav-item">
-            <a 
-              href="#contact" 
-              className={`nav-link ${activeSection === 'contact' ? 'active' : ''}`}
-              onClick={(e) => handleLinkClick(e, 'contact')}
-            >
-              Contact Me
-            </a>
-          </li>
+        <ul className="nav-menu">
+          {navLinks.map((item) => (
+            <li key={item.id} className="nav-item">
+              <a
+                href={`#${item.id}`}
+                className={`nav-link ${activePage === 'portfolio' && activeSection === item.id ? 'active' : ''}`}
+                onClick={(e) => handleLinkClick(e, item.id)}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+          {isAdminLoggedIn && (
+            <li className="nav-item">
+              <a
+                href="#edit-profile"
+                className={`nav-link ${activePage === 'edit-profile' ? 'active' : ''}`}
+                onClick={handleEditProfileClick}
+              >
+                My Profile
+              </a>
+            </li>
+          )}
         </ul>
       </div>
+
+      {isOpen && createPortal(
+        <>
+          <div className="mobile-backdrop" onClick={() => setIsOpen(false)} />
+          <div className="mobile-bottom-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="mobile-handle" />
+            <div className="mobile-section-label">Navigation</div>
+            <div className="mobile-grid-2">
+              {navLinks.map((item) => {
+                const isActive = activePage === 'portfolio' && activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`mobile-grid-btn ${isActive ? 'mobile-grid-btn-active' : ''}`}
+                    onClick={(e) => handleLinkClick(e, item.id)}
+                  >
+                    <i className={item.icon}></i>
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+              {isAdminLoggedIn && (
+                <button
+                  type="button"
+                  className={`mobile-grid-btn ${activePage === 'edit-profile' ? 'mobile-grid-btn-active' : ''}`}
+                  onClick={handleEditProfileClick}
+                  style={{ gridColumn: '1 / -1' }}
+                >
+                  <i className="fa-solid fa-user-gear"></i>
+                  <span>My Profile</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </>,
+        document.body
+      )}
     </nav>
   );
 };

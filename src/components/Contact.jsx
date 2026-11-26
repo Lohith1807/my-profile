@@ -1,33 +1,6 @@
 import React from 'react';
 
-const Contact = () => {
-  const socials = [
-    {
-      name: 'Gmail',
-      icon: 'fa-solid fa-envelope',
-      link: 'mailto:lohithreddy1819@gmail.com',
-      color: '#EA4335'
-    },
-    {
-      name: 'Outlook',
-      icon: 'fa-brands fa-microsoft',
-      link: 'mailto:lohithreddy1819@outlook.com',
-      color: '#0078D4'
-    },
-    {
-      name: 'LinkedIn',
-      icon: 'fa-brands fa-linkedin',
-      link: 'https://www.linkedin.com/in/k-lohith-029353341/',
-      color: '#0A66C2'
-    },
-    {
-      name: 'Instagram',
-      icon: 'fa-brands fa-instagram',
-      link: 'https://instagram.com/lohith_.reddyy',
-      color: '#E1306C'
-    }
-  ];
-
+const Contact = ({ socials = [] }) => {
   return (
     <section id="contact" className="section reveal">
       <div className="section-header">
