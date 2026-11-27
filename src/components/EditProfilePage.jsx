@@ -432,6 +432,33 @@ const EditProfilePage = ({
                 </div>
               </div>
 
+              <div className="admin-grid-3">
+                <div className="admin-field">
+                  <label>Landing University</label>
+                  <input
+                    className="admin-input"
+                    value={personalForm.landingUniversity || ''}
+                    onChange={(e) => setPersonalForm({ ...personalForm, landingUniversity: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Landing Degree / Sem</label>
+                  <input
+                    className="admin-input"
+                    value={personalForm.landingDegree || ''}
+                    onChange={(e) => setPersonalForm({ ...personalForm, landingDegree: e.target.value })}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Landing Location</label>
+                  <input
+                    className="admin-input"
+                    value={personalForm.landingLocation || ''}
+                    onChange={(e) => setPersonalForm({ ...personalForm, landingLocation: e.target.value })}
+                  />
+                </div>
+              </div>
+
               <div className="admin-field">
                 <label>Hero Description</label>
                 <textarea
