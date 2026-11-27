@@ -12,15 +12,18 @@ const Home = ({ landingZoneRef, personalDetails, isProfileSettled }) => {
         "Computer Science & Engineering Student",
         "Full Stack Developer"
       ];
+  const wordsKey = words.join('||');
 
   useEffect(() => {
+    const activeWords = wordsKey.split('||').filter(Boolean);
+    if (!activeWords.length) return;
     let wordIdx = 0;
     let charIdx = 0;
     let isDeleting = false;
     let timeoutId;
     
     const typeEffect = () => {
-      const currentWord = words[wordIdx % words.length] || '';
+      const currentWord = activeWords[wordIdx % activeWords.length] || '';
       
       if (isDeleting) {
         charIdx--;
@@ -37,7 +40,7 @@ const Home = ({ landingZoneRef, personalDetails, isProfileSettled }) => {
         isDeleting = true;
       } else if (isDeleting && charIdx === 0) {
         isDeleting = false;
-        wordIdx = (wordIdx + 1) % words.length;
+        wordIdx = (wordIdx + 1) % activeWords.length;
         speed = 600; // pause before next word
       }
       
@@ -46,7 +49,7 @@ const Home = ({ landingZoneRef, personalDetails, isProfileSettled }) => {
     
     typeEffect();
     return () => clearTimeout(timeoutId);
-  }, []);
+  }, [wordsKey]);
 
   const innerSkills = [
     { name: 'React', Icon: FaReact, color: '#61DAFB', angle: '0deg' },
