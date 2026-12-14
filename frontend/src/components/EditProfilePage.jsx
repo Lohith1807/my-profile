@@ -95,6 +95,26 @@ const EditProfilePage = ({
     }
   };
 
+  const handleProfilePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const errMsg = validateImageFile(file, env.maxCertLogoBytes);
+    if (errMsg) {
+      notify('error', errMsg);
+      e.target.value = '';
+      return;
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setPersonalForm((prev) => ({ ...prev, profileImage: dataUrl }));
+      notify('success', `Photo "${file.name}" ready. Click Save Home Section to store in MongoDB.`);
+    } catch (err) {
+      notify('error', err.message);
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   const resetCertForm = () => {
     setEditingCertId(null);
     setCertForm({
@@ -350,6 +370,35 @@ const EditProfilePage = ({
           {activeSection === 'home' && (
             <form onSubmit={savePersonalDetails} className="admin-form">
               <h2 className="edit-section-heading">Home &amp; Hero Section</h2>
+              <div className="admin-field">
+                <label>Profile Photo (stored in MongoDB)</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <img
+                    src={personalForm.profileImage || '/profile.svg'}
+                    alt="Profile Preview"
+                    style={{ height: '52px', width: '52px', objectFit: 'cover', borderRadius: '50%', border: '2px solid var(--rh-red)' }}
+                  />
+                  <label className="hero-btn btn-secondary" style={{ cursor: 'pointer' }}>
+                    <i className="fa-solid fa-camera"></i> Upload Photo
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={handleProfilePhotoUpload}
+                    />
+                  </label>
+                  {personalForm.profileImage && (
+                    <button
+                      type="button"
+                      className="admin-icon-btn danger"
+                      onClick={() => setPersonalForm((prev) => ({ ...prev, profileImage: '' }))}
+                      title="Reset to Default Avatar"
+                    >
+                      <i className="fa-solid fa-trash"></i>
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="admin-grid-2">
                 <div className="admin-field">
                   <label>Full Name</label>

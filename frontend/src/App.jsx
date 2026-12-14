@@ -214,7 +214,7 @@ function App() {
 
       {!isProfileSettled && (
         <div id="profile-pic-container" ref={profilePicRef}>
-          <img src="/profile.svg" alt="K Lohith - Profile Picture" />
+          <img src={pd.profileImage || '/profile.svg'} alt="K Lohith - Profile Picture" />
         </div>
       )}
 

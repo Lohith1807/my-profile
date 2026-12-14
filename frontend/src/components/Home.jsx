@@ -123,7 +123,7 @@ const Home = ({ landingZoneRef, personalDetails, isProfileSettled }) => {
             <div id="profile-landing-zone" ref={landingZoneRef} className="glow-effect">
               {isProfileSettled && (
                 <div id="profile-pic-container" className="static-mode">
-                  <img src="/profile.svg" alt="K Lohith - Profile Picture" />
+                  <img src={personalDetails?.profileImage || '/profile.svg'} alt="K Lohith - Profile Picture" />
                 </div>
               )}
             </div>
