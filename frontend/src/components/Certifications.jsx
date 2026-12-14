@@ -12,7 +12,7 @@ const Certifications = ({ certificates = [] }) => {
   return (
     <section id="certifications" className="section reveal">
       <div className="section-header">
-        <span className="subtitle">Credentials</span>
+        <span className="subtitle">Achievements</span>
         <h2 className="section-title">Certifications</h2>
         <div className="title-underline"></div>
       </div>

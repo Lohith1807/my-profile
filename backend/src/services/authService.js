@@ -22,7 +22,7 @@ function maskEmail(email) {
 export const authService = {
   async requestOtp({ email, password }) {
     if (!env.adminPassword) {
-      throw new ServiceUnavailableError('ADMIN_PASSWORD is not configured in backend/.env.');
+      throw new ServiceUnavailableError('Authentication is temporarily unavailable.');
     }
 
     if (

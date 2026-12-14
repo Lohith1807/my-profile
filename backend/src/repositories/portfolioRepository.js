@@ -2,9 +2,9 @@ import { getDb } from '../config/database.js';
 import { ServiceUnavailableError } from '../exceptions/AppError.js';
 
 export async function requireDatabase() {
-  const { db, error } = await getDb();
+  const { db } = await getDb();
   if (!db) {
-    throw new ServiceUnavailableError(error || 'Database not connected. Check MONGODB_URI.');
+    throw new ServiceUnavailableError('Service temporarily unavailable. Please try again later.');
   }
   return db;
 }

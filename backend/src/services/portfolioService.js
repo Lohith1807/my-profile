@@ -25,8 +25,6 @@ export const portfolioService = {
     if (!db) {
       return {
         dbConnected: false,
-        dbName: env.mongoDb,
-        dbError: error,
         personalDetails: defaultPersonalDetails,
         certificates: defaultCertificates.map((c, idx) => ({ ...c, _id: `default-cert-${idx}` })),
         projects: defaultProjects.map((p, idx) => ({ ...p, _id: `default-proj-${idx}` })),
@@ -43,7 +41,6 @@ export const portfolioService = {
 
     return {
       dbConnected: true,
-      dbName: env.mongoDb,
       personalDetails: personalDetails || defaultPersonalDetails,
       certificates,
       projects,

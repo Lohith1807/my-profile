@@ -46,7 +46,9 @@ const EditProfilePage = ({
     title: '',
     institution: '',
     date: '',
-    desc: ''
+    desc: '',
+    offerLetterUrl: '',
+    completionCertUrl: ''
   });
 
   useEffect(() => {
@@ -259,7 +261,40 @@ const EditProfilePage = ({
 
   const resetExpForm = () => {
     setEditingExpId(null);
-    setExpForm({ title: '', institution: '', date: '', desc: '' });
+    setExpForm({
+      title: '',
+      institution: '',
+      date: '',
+      desc: '',
+      offerLetterUrl: '',
+      completionCertUrl: ''
+    });
+  };
+
+  const handleExpProofUpload = async (e, field, label) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    const isImage = file.type.startsWith('image/');
+    if (!isPdf && !isImage) {
+      notify('error', 'Please select a PDF or image file (PNG, JPG, WebP).');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > env.maxProjectImageBytes) {
+      notify('error', `File must be under ${Math.round(env.maxProjectImageBytes / (1024 * 1024))}MB.`);
+      e.target.value = '';
+      return;
+    }
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      setExpForm((prev) => ({ ...prev, [field]: dataUrl }));
+      notify('success', `${label} "${file.name}" ready. Click Add/Update Experience to save.`);
+    } catch (err) {
+      notify('error', err.message);
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const handleSaveExp = async (e) => {
@@ -1032,6 +1067,70 @@ const EditProfilePage = ({
                     required
                   />
                 </div>
+                <div className="admin-grid-2">
+                  <div className="admin-field">
+                    <label>Offer Letter (URL or PDF/Image)</label>
+                    <input
+                      className="admin-input"
+                      placeholder="https://... or upload below"
+                      value={expForm.offerLetterUrl.startsWith('data:') ? 'Uploaded file ready' : expForm.offerLetterUrl}
+                      onChange={(e) => setExpForm({ ...expForm, offerLetterUrl: e.target.value })}
+                      readOnly={expForm.offerLetterUrl.startsWith('data:')}
+                    />
+                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
+                      <label className="hero-btn btn-secondary" style={{ cursor: 'pointer', padding: '0.45rem 0.9rem', fontSize: '0.82rem' }}>
+                        <i className="fa-solid fa-upload"></i> Upload Offer Letter
+                        <input
+                          type="file"
+                          accept="application/pdf,image/*"
+                          style={{ display: 'none' }}
+                          onChange={(e) => handleExpProofUpload(e, 'offerLetterUrl', 'Offer Letter')}
+                        />
+                      </label>
+                      {expForm.offerLetterUrl && (
+                        <button
+                          type="button"
+                          className="hero-btn btn-secondary"
+                          style={{ padding: '0.45rem 0.9rem', fontSize: '0.82rem' }}
+                          onClick={() => setExpForm({ ...expForm, offerLetterUrl: '' })}
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="admin-field">
+                    <label>Completion Certificate (URL or PDF/Image)</label>
+                    <input
+                      className="admin-input"
+                      placeholder="https://... or upload below"
+                      value={expForm.completionCertUrl.startsWith('data:') ? 'Uploaded file ready' : expForm.completionCertUrl}
+                      onChange={(e) => setExpForm({ ...expForm, completionCertUrl: e.target.value })}
+                      readOnly={expForm.completionCertUrl.startsWith('data:')}
+                    />
+                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
+                      <label className="hero-btn btn-secondary" style={{ cursor: 'pointer', padding: '0.45rem 0.9rem', fontSize: '0.82rem' }}>
+                        <i className="fa-solid fa-upload"></i> Upload Certificate
+                        <input
+                          type="file"
+                          accept="application/pdf,image/*"
+                          style={{ display: 'none' }}
+                          onChange={(e) => handleExpProofUpload(e, 'completionCertUrl', 'Completion Certificate')}
+                        />
+                      </label>
+                      {expForm.completionCertUrl && (
+                        <button
+                          type="button"
+                          className="hero-btn btn-secondary"
+                          style={{ padding: '0.45rem 0.9rem', fontSize: '0.82rem' }}
+                          onClick={() => setExpForm({ ...expForm, completionCertUrl: '' })}
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
                   <button type="submit" className="hero-btn btn-primary" disabled={saving}>
                     {editingExpId ? 'Update Experience' : '+ Add Experience'}
@@ -1061,7 +1160,9 @@ const EditProfilePage = ({
                             title: exp.title,
                             institution: exp.institution,
                             date: exp.date,
-                            desc: exp.desc
+                            desc: exp.desc,
+                            offerLetterUrl: exp.offerLetterUrl || '',
+                            completionCertUrl: exp.completionCertUrl || ''
                           });
                         }}
                       >

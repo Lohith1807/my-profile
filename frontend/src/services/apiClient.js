@@ -24,10 +24,9 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message =
-      error?.response?.data?.error ||
-      error?.message ||
-      'Could not reach backend server.';
+    const status = error?.response?.status;
+    const serverMessage = status && status < 500 ? error?.response?.data?.error : null;
+    const message = serverMessage || 'Unable to complete request. Please try again.';
     return Promise.reject(new Error(message));
   }
 );

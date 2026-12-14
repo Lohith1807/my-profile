@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { env } from '../config/env.js';
 import { ServiceUnavailableError } from '../exceptions/AppError.js';
+import { logger } from '../utils/logger.js';
 
 function buildOtpHtml(otp) {
   return `
@@ -41,10 +42,11 @@ async function sendViaSmtp(toEmail, otp, port) {
 
 export async function sendOtpEmail(toEmail, otp) {
   if (!toEmail) {
-    throw new ServiceUnavailableError('ADMIN_EMAIL is not configured.');
+    logger.error('OTP delivery failed: recipient email missing');
+    throw new ServiceUnavailableError('Unable to send OTP right now. Please try again later.');
   }
 
-  // Prefer HTTPS-based Resend API if configured (works on Render free tier where SMTP ports may be blocked)
+  // Prefer HTTPS-based Resend API if configured
   if (env.resendApiKey) {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -61,13 +63,15 @@ export async function sendOtpEmail(toEmail, otp) {
     });
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
-      throw new ServiceUnavailableError(errData.message || 'Failed to send OTP via Resend.');
+      logger.error('Resend OTP delivery failed', { status: res.status, detail: errData.message });
+      throw new ServiceUnavailableError('Unable to send OTP right now. Please try again later.');
     }
     return;
   }
 
   if (!env.smtpUser || !env.smtpPass || env.smtpPass === '<gmail_app_password>') {
-    throw new ServiceUnavailableError('Email OTP not configured. Set SMTP_USER and SMTP_PASS (or RESEND_API_KEY) in environment.');
+    logger.error('OTP delivery failed: mail credentials not configured');
+    throw new ServiceUnavailableError('Unable to send OTP right now. Please try again later.');
   }
 
   try {
@@ -76,10 +80,12 @@ export async function sendOtpEmail(toEmail, otp) {
     const fallbackPort = env.smtpPort === 465 ? 587 : 465;
     try {
       await sendViaSmtp(toEmail, otp, fallbackPort);
-    } catch {
-      throw new ServiceUnavailableError(
-        `SMTP connection failed (${err.message}). Note: Render free tier blocks outbound SMTP ports 465/587 — set RESEND_API_KEY in Render env vars to send OTP over HTTPS.`
-      );
+    } catch (fallbackErr) {
+      logger.error('SMTP OTP delivery failed', {
+        primaryError: err?.message,
+        fallbackError: fallbackErr?.message
+      });
+      throw new ServiceUnavailableError('Unable to send OTP right now. Please try again later.');
     }
   }
 }

@@ -12,6 +12,7 @@ import MainLayout from './layouts/MainLayout.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { useBodyScrollLock } from './hooks/useBodyScrollLock.js';
 import { portfolioService } from './services/portfolioService.js';
+import { readPortfolioCache, writePortfolioCache } from './utils/portfolioCache.js';
 import {
   defaultPersonalDetails,
   defaultCertificates,
@@ -20,6 +21,7 @@ import {
 } from './data/defaultPortfolio.js';
 
 function App() {
+  const cachedPortfolio = React.useMemo(() => readPortfolioCache(), []);
   const { isLoggedIn, loginWithToken, logout } = useAuth();
   const [isExploreClicked, setIsExploreClicked] = useState(false);
   const [isNavbarVisible, setIsNavbarVisible] = useState(false);
@@ -27,16 +29,15 @@ function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [activePage, setActivePage] = useState('portfolio');
   const [isProfileSettled, setIsProfileSettled] = useState(false);
-  const [isLoadingPortfolio, setIsLoadingPortfolio] = useState(true);
+  const [isLoadingPortfolio, setIsLoadingPortfolio] = useState(() => !cachedPortfolio);
 
-  const [portfolioData, setPortfolioData] = useState({
-    dbConnected: false,
-    dbName: 'lokiportfoilo',
-    personalDetails: null,
-    certificates: [],
-    projects: [],
-    experience: []
-  });
+  const [portfolioData, setPortfolioData] = useState(() => ({
+    dbConnected: Boolean(cachedPortfolio),
+    personalDetails: cachedPortfolio?.personalDetails || null,
+    certificates: cachedPortfolio?.certificates || [],
+    projects: cachedPortfolio?.projects || [],
+    experience: cachedPortfolio?.experience || []
+  }));
 
   const profilePicRef = useRef(null);
   const landingZoneRef = useRef(null);
@@ -47,14 +48,18 @@ function App() {
   const fetchPortfolio = useCallback(async () => {
     try {
       const data = await portfolioService.getPortfolio();
-      setPortfolioData({
+      const nextPortfolio = {
         dbConnected: Boolean(data.dbConnected),
-        dbName: data.dbName || 'lokiportfoilo',
         personalDetails: data.personalDetails || defaultPersonalDetails,
         certificates: Array.isArray(data.certificates) ? data.certificates : defaultCertificates,
         projects: Array.isArray(data.projects) ? data.projects : defaultProjects,
         experience: Array.isArray(data.experience) ? data.experience : defaultExperience
-      });
+      };
+
+      setPortfolioData(nextPortfolio);
+      if (data.dbConnected && data.personalDetails) {
+        writePortfolioCache(nextPortfolio);
+      }
     } catch {
       setPortfolioData((prev) => ({
         ...prev,
