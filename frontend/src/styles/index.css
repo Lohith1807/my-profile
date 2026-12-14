@@ -2410,8 +2410,31 @@ footer a:hover {
   --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
-* {
-  -webkit-tap-highlight-color: transparent;
+html,
+body,
+*,
+*::before,
+*::after {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
+}
+
+button,
+a,
+.interactive-card,
+.cert-card,
+.social-box,
+.nav-logo,
+.edit-sidebar-btn,
+.mobile-grid-btn,
+.orbit-icon-inner {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .nav-right-controls {
