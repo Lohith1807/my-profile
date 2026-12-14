@@ -64,7 +64,7 @@ const EditProfilePage = ({
     try {
       await portfolioService.updatePersonalDetails(personalForm);
       await onRefreshPortfolio();
-      notify('success', 'Saved changes to MongoDB (lokiportfoilo).');
+      notify('success', 'Saved changes.');
     } catch (err) {
       notify('error', err.message);
     } finally {
@@ -211,7 +211,7 @@ const EditProfilePage = ({
     try {
       const dataUrl = await readFileAsDataUrl(file);
       setProjectForm((prev) => ({ ...prev, image: dataUrl }));
-      notify('success', `Image "${file.name}" ready. Click Add/Update Project to store in MongoDB.`);
+      notify('success', `Image "${file.name}" ready. Click Add/Update Project to save.`);
     } catch (err) {
       notify('error', err.message);
     } finally {
@@ -371,7 +371,7 @@ const EditProfilePage = ({
             <form onSubmit={savePersonalDetails} className="admin-form">
               <h2 className="edit-section-heading">Home &amp; Hero Section</h2>
               <div className="admin-field">
-                <label>Profile Photo (stored in MongoDB)</label>
+                <label>Profile Photo</label>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <img
                     src={personalForm.profileImage || '/profile.svg'}
@@ -754,7 +754,7 @@ const EditProfilePage = ({
                   </div>
                 </div>
                 <div className="admin-field">
-                  <label>Certificate Logo Image (Square, stored in MongoDB)</label>
+                  <label>Certificate Logo Image (Square)</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <label className="hero-btn btn-secondary" style={{ cursor: 'pointer' }}>
                       <i className="fa-solid fa-image"></i> Upload Logo
@@ -888,7 +888,7 @@ const EditProfilePage = ({
                   </div>
                 </div>
                 <div className="admin-field">
-                  <label>Project Banner Image (stored in MongoDB)</label>
+                  <label>Project Banner Image</label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                     <label className="hero-btn btn-secondary" style={{ cursor: 'pointer' }}>
                       <i className="fa-solid fa-image"></i> Upload Image
