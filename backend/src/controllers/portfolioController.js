@@ -6,9 +6,24 @@ import {
 } from '../validators/portfolioValidator.js';
 
 export const portfolioController = {
+  async getLanding(req, res, next) {
+    try {
+      const data = await portfolioService.getLanding();
+      if (!req.query.fresh) {
+        res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      }
+      res.json(data);
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async getPortfolio(req, res, next) {
     try {
       const data = await portfolioService.getPortfolio();
+      if (!req.query.fresh) {
+        res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      }
       res.json(data);
     } catch (err) {
       next(err);

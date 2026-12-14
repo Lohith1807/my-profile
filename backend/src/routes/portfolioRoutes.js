@@ -6,6 +6,7 @@ import { uploadPdf } from '../middleware/upload.js';
 const router = Router();
 
 // Static routes before parameterized :id routes
+router.get('/portfolio/landing', portfolioController.getLanding);
 router.get('/portfolio', portfolioController.getPortfolio);
 router.put('/personal-details', requireAuth, authorize('admin'), portfolioController.updatePersonalDetails);
 router.post('/upload/resume', requireAuth, authorize('admin'), uploadPdf.single('resume'), portfolioController.uploadResume);

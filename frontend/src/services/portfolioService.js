@@ -1,8 +1,15 @@
 import { apiClient } from './apiClient.js';
 
 export const portfolioService = {
-  async getPortfolio() {
-    const { data } = await apiClient.get('/api/portfolio');
+  async getLanding() {
+    const { data } = await apiClient.get('/api/portfolio/landing');
+    return data;
+  },
+
+  async getPortfolio(fresh = false) {
+    const { data } = await apiClient.get('/api/portfolio', {
+      params: fresh ? { fresh: 1 } : undefined
+    });
     return data;
   },
 

@@ -13,7 +13,7 @@ const Navbar = ({ isVisible, onLogoTap, isAdminLoggedIn, activePage, onSelectPag
   useEffect(() => {
     const handleScroll = () => {
       if (activePage !== 'portfolio') return;
-      const sections = ['home', 'about', 'projects', 'certifications', 'experience', 'contact'];
+      const sections = ['home', 'about', 'experience', 'projects', 'certifications', 'contact'];
       let currentSection = 'home';
 
       for (const sectionId of sections) {
@@ -55,9 +55,9 @@ const Navbar = ({ isVisible, onLogoTap, isAdminLoggedIn, activePage, onSelectPag
   const navLinks = [
     { id: 'home', label: 'Home', icon: 'fa-solid fa-house' },
     { id: 'about', label: 'About', icon: 'fa-solid fa-user' },
+    { id: 'experience', label: 'Experience', icon: 'fa-solid fa-briefcase' },
     { id: 'projects', label: 'Projects', icon: 'fa-solid fa-folder-open' },
     { id: 'certifications', label: 'Certifications', icon: 'fa-solid fa-award' },
-    { id: 'experience', label: 'Experience', icon: 'fa-solid fa-briefcase' },
     { id: 'contact', label: 'Contact Me', icon: 'fa-solid fa-envelope' }
   ];
 

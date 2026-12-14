@@ -45,9 +45,25 @@ function App() {
 
   useBodyScrollLock(!isMainContentVisible);
 
-  const fetchPortfolio = useCallback(async () => {
+  const fetchPortfolio = useCallback(async (fresh = false) => {
+    if (!fresh && !cachedPortfolio) {
+      portfolioService
+        .getLanding()
+        .then((landing) => {
+          if (landing?.personalDetails) {
+            setPortfolioData((prev) => ({
+              ...prev,
+              dbConnected: Boolean(landing.dbConnected),
+              personalDetails: prev.personalDetails || landing.personalDetails
+            }));
+            setIsLoadingPortfolio(false);
+          }
+        })
+        .catch(() => {});
+    }
+
     try {
-      const data = await portfolioService.getPortfolio();
+      const data = await portfolioService.getPortfolio(fresh);
       const nextPortfolio = {
         dbConnected: Boolean(data.dbConnected),
         personalDetails: data.personalDetails || defaultPersonalDetails,
@@ -71,7 +87,7 @@ function App() {
     } finally {
       setIsLoadingPortfolio(false);
     }
-  }, []);
+  }, [cachedPortfolio]);
 
   useEffect(() => {
     fetchPortfolio();
@@ -250,16 +266,16 @@ function App() {
         {isLoggedIn && activePage === 'edit-profile' ? (
           <EditProfilePage
             portfolioData={portfolioData}
-            onRefreshPortfolio={fetchPortfolio}
+            onRefreshPortfolio={() => fetchPortfolio(true)}
             onBackToPortfolio={() => setActivePage('portfolio')}
             onLogout={handleLogout}
           />
         ) : (
           <>
             <Home landingZoneRef={landingZoneRef} personalDetails={pd} isProfileSettled={isProfileSettled} />
+            <Experience experience={portfolioData.experience} />
             <Projects projects={portfolioData.projects} />
             <Certifications certificates={portfolioData.certificates} />
-            <Experience experience={portfolioData.experience} />
             <Contact socials={pd.socials} />
           </>
         )}

@@ -20,6 +20,22 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const portfolioService = {
+  async getLanding() {
+    const { db } = await tryDatabase();
+    if (!db) {
+      return {
+        dbConnected: false,
+        personalDetails: defaultPersonalDetails
+      };
+    }
+
+    const personalDetails = await portfolioRepository.getPersonalDetails(db);
+    return {
+      dbConnected: true,
+      personalDetails: personalDetails || defaultPersonalDetails
+    };
+  },
+
   async getPortfolio() {
     const { db, error } = await tryDatabase();
     if (!db) {
