@@ -7,6 +7,7 @@ import Contact from './components/Contact.jsx';
 import AdminModal from './components/AdminModal.jsx';
 import EditProfilePage from './components/EditProfilePage.jsx';
 import BrandLogo from './components/BrandLogo.jsx';
+import { LandingSkeleton } from './components/Skeleton.jsx';
 import MainLayout from './layouts/MainLayout.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { useBodyScrollLock } from './hooks/useBodyScrollLock.js';
@@ -189,16 +190,7 @@ function App() {
   const pd = portfolioData.personalDetails;
 
   if (isLoadingPortfolio || !pd) {
-    return (
-      <div id="landing-overlay">
-        <div className="landing-text" style={{ opacity: 1, transform: 'none', animation: 'none' }}>
-          <h1 className="landing-title" style={{ marginBottom: '0.75rem' }}>
-            <BrandLogo />
-          </h1>
-          <p className="landing-subtitle" style={{ marginBottom: 0 }}>Loading...</p>
-        </div>
-      </div>
-    );
+    return <LandingSkeleton />;
   }
 
   return (
