@@ -37,5 +37,6 @@ export const env = {
   smtpPort: Number(process.env.SMTP_PORT) || 465,
   smtpUser: process.env.SMTP_USER || '',
   smtpPass: process.env.SMTP_PASS || '',
+  resendApiKey: process.env.RESEND_API_KEY || '',
   allowedOrigins
 };
