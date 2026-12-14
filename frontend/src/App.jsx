@@ -26,14 +26,15 @@ function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [activePage, setActivePage] = useState('portfolio');
   const [isProfileSettled, setIsProfileSettled] = useState(false);
+  const [isLoadingPortfolio, setIsLoadingPortfolio] = useState(true);
 
   const [portfolioData, setPortfolioData] = useState({
     dbConnected: false,
     dbName: 'lokiportfoilo',
-    personalDetails: defaultPersonalDetails,
-    certificates: defaultCertificates,
-    projects: defaultProjects,
-    experience: defaultExperience
+    personalDetails: null,
+    certificates: [],
+    projects: [],
+    experience: []
   });
 
   const profilePicRef = useRef(null);
@@ -54,7 +55,15 @@ function App() {
         experience: Array.isArray(data.experience) ? data.experience : defaultExperience
       });
     } catch {
-      // Keep default fallback data if backend is unreachable
+      setPortfolioData((prev) => ({
+        ...prev,
+        personalDetails: prev.personalDetails || defaultPersonalDetails,
+        certificates: prev.certificates.length ? prev.certificates : defaultCertificates,
+        projects: prev.projects.length ? prev.projects : defaultProjects,
+        experience: prev.experience.length ? prev.experience : defaultExperience
+      }));
+    } finally {
+      setIsLoadingPortfolio(false);
     }
   }, []);
 
@@ -129,7 +138,7 @@ function App() {
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('resize', updatePosition);
     };
-  }, [isExploreClicked, portfolioData]);
+  }, [isExploreClicked, portfolioData, isLoadingPortfolio]);
 
   const handleExplore = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -178,6 +187,19 @@ function App() {
   };
 
   const pd = portfolioData.personalDetails;
+
+  if (isLoadingPortfolio || !pd) {
+    return (
+      <div id="landing-overlay">
+        <div className="landing-text" style={{ opacity: 1, transform: 'none', animation: 'none' }}>
+          <h1 className="landing-title" style={{ marginBottom: '0.75rem' }}>
+            <BrandLogo />
+          </h1>
+          <p className="landing-subtitle" style={{ marginBottom: 0 }}>Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
